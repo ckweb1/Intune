@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.1.0",
+  "patchRelease": "2026-12-08",
+  "vulnerability": "CVE-2026-142748",
+  "releaseNotes": "https://learn.microsoft.com/en-us/dotnet/framework/release-notes/2026/12-08-december-cumulative-update",
+  "fileBaselines": {
+    "5137282": { "framework4": "4.8.9366.0", "framework2": "2.0.50727.9192", "source": "https://download.microsoft.com/download/2a8de26d-d20b-44d1-a339-5bace63fc0ca/5137282.csv" },
+    "5137299": { "framework4": "4.8.10011.0", "framework2": "2.0.50727.9192", "source": "https://download.microsoft.com/download/2a8de26d-d20b-44d1-a339-5bace63fc0ca/5137299.csv" },
+    "5137297": { "framework4": "4.8.9366.0", "framework2": null, "source": "https://download.microsoft.com/download/2a8de26d-d20b-44d1-a339-5bace63fc0ca/5137297.csv" },
+    "5137288": { "framework4": "4.8.4813.0", "framework2": "2.0.50727.9192", "source": "https://download.microsoft.com/download/3cfba4bf-ba2f-460c-9a13-737c6a7ea436/5137288.csv" },
+    "5137285": { "framework4": "4.8.9366.0", "framework2": "2.0.50727.9192", "source": "https://download.microsoft.com/download/2a8de26d-d20b-44d1-a339-5bace63fc0ca/5137285.csv" }
+  },
+  "packages": [
+    { "kb": "5137282", "architecture": "arm64", "algorithm": "SHA256", "digest": "1OBSH4grErLR1wgsILc6NwooGkxLqbBZee4G0zuZn60=", "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/877ca440-6a84-4758-85a8-c69169e0367c/public/windows11.0-kb5137282-arm64-ndp481_7f671204c0ce746532698d7c043c2101f7aa6872.msu" },
+    { "kb": "5137282", "architecture": "x64", "algorithm": "SHA256", "digest": "Q1ediJcY/QeoUMn8iWqg7BRtkQCicW1Roq416CPtdMA=", "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/940be41d-b818-4d89-8567-4d27a94b54c4/public/windows11.0-kb5137282-x64-ndp481_bbcebf76a7279994641423104869a95bfff81be6.msu" },
+    { "kb": "5137299", "architecture": "arm64", "algorithm": "SHA256", "digest": "iFxAIY2ry8IqqbuOIkzAYlj/B3d17mihsWEKk42xewY=", "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/a1a03745-346a-44b9-b2c6-40b0eff07c0b/public/windows11.0-kb5137299-arm64-ndp481_393b40fa7f421744e436747fb40051350a058eb9.msu" },
+    { "kb": "5137299", "architecture": "x64", "algorithm": "SHA256", "digest": "ziS6lgDyy+gOz7d/Yres4Z9ltfpK/IwLk8JpCXFvsRE=", "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/51f1bd05-8077-4c13-910d-ec8425783132/public/windows11.0-kb5137299-x64-ndp481_39076c826f79cf5f914c7765254f17ee244de294.msu" },
+    { "kb": "5137297", "architecture": "arm64", "algorithm": "SHA256", "digest": "joProty2A5Tq8ISt/n5v8FNb2m5f1kiBzGbODpvso+Q=", "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/cf4f5fbf-0c2b-49b7-855d-afc7a61b9f38/public/windows11.0-kb5137297-arm64-ndp481_2a51c895997136d520eda475831d382a5b69bcb2.msu" },
+    { "kb": "5137297", "architecture": "x64", "algorithm": "SHA256", "digest": "baAzL/Pl2mQxtldPMYfrfctUaQ+P8jvuRMDFT2TBwXI=", "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/5ac98e57-2fa4-4ef2-a4f8-cd077bff35c3/public/windows11.0-kb5137297-x64-ndp481_c80237d04a5b3b1dd9ca6b962f0ce8dbe9594d82.msu" },
+    { "kb": "5137288", "architecture": "x64", "algorithm": "SHA1", "digest": "9fQj2z/M45hbpQm7gvSJu/vO4Ds=", "url": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137288-x64-ndp48_f5f423db3fcce3985ba509bb82f489bbfbcee03b.msu" },
+    { "kb": "5137288", "architecture": "arm64", "algorithm": "SHA1", "digest": "EU8O/bMVk55jRDataNR3rnwyXRs=", "url": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137288-arm64-ndp48_114f0efdb315939e634436ad68d477ae7c325d1b.msu" },
+    { "kb": "5137288", "architecture": "x86", "algorithm": "SHA1", "digest": "U5jJtARGmZ97FyU+6x/Z5b1cZP8=", "url": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137288-x86-ndp48_5398c9b40446999f7b17253eeb1fd9e5bd5c64ff.msu" },
+    { "kb": "5137285", "architecture": "x64", "algorithm": "SHA1", "digest": "7EJO6q1UFncAwJz1Ljue2hMR60E=", "url": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137285-x64-ndp481_ec424eeaad54167700c09cf52e3b9eda1311eb41.msu" },
+    { "kb": "5137285", "architecture": "x86", "algorithm": "SHA1", "digest": "/MQQlCTXOp02VANHYBYruT2avgI=", "url": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137285-x86-ndp481_fcc4109424d73a9d3654034760162bb93d9abe02.msu" }
+  ]
+}

@@ -3,3 +3,10 @@ CloudPKI-Leaf-Revoke-*.csv
 CloudPKI-Leaf-Revoke-*.log
 
 # Exclude custom output paths separately; never commit customer operational data.
+
+# Local tooling and temporary build output; versioned dist artifacts are intentional.
+Critical-DotNet-Updates/.tools/
+Critical-DotNet-Updates/.work/
+Critical-DotNet-Updates/*.log
+Critical-DotNet-Updates/*.lo_
+Critical-DotNet-Updates/state.json

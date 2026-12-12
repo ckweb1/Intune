@@ -1,0 +1,7 @@
+/.gitattributes text eol=lf
+/.gitignore text eol=lf
+/README.md text eol=lf
+/.github/workflows/critical-dotnet.yml text eol=lf
+/Critical-DotNet-Updates/** text eol=lf
+/Critical-DotNet-Updates/dist/** -text whitespace=cr-at-eol
+/Critical-DotNet-Updates/dist/**/*.intunewin binary

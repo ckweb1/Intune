@@ -1,0 +1,32 @@
+name: Critical .NET Win32 validation
+
+on:
+  push:
+    paths:
+      - 'Critical-DotNet-Updates/**'
+      - '.github/workflows/critical-dotnet.yml'
+  pull_request:
+    paths:
+      - 'Critical-DotNet-Updates/**'
+      - '.github/workflows/critical-dotnet.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run synthetic offline tests
+        shell: powershell
+        run: .\Critical-DotNet-Updates\Test-CriticalDotNet.ps1
+      - name: Build and verify real encrypted Intune content
+        shell: powershell
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP 'CriticalDotNetBuild'
+          .\Critical-DotNet-Updates\Build-CriticalDotNet.ps1 -AcceptMicrosoftToolLicense -OutputRoot $output

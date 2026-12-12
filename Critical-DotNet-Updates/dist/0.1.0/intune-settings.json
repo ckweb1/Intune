@@ -1,0 +1,38 @@
+{
+  "format": "Operator checklist, not a Graph import payload",
+  "appVersion": "0.1.0",
+  "displayName": "Critical .NET Framework Security Updates 0.1.0 (2026-12-08)",
+  "installCommand": "Install.cmd",
+  "uninstallCommand": "Uninstall.cmd",
+  "allowAvailableUninstall": false,
+  "installBehavior": "System",
+  "installationTimeMinutes": 60,
+  "deviceRestartBehavior": "Determine behavior based on return codes",
+  "returnCodes": [
+    { "code": 0, "type": "Success" },
+    { "code": 3010, "type": "Hard reboot" },
+    { "code": 1618, "type": "Retry" },
+    { "code": 1, "type": "Failed" }
+  ],
+  "architectures": ["x86", "x64", "ARM64"],
+  "minimumOperatingSystem": "Windows 10 22H2",
+  "requirementScript": "Require-CriticalDotNet-0.1.0.ps1",
+  "requirementOutputType": "Boolean",
+  "requirementOperator": "Equals",
+  "requirementExpectedOutput": true,
+  "detectionScript": "Detect-CriticalDotNet-0.1.0.ps1",
+  "runScriptsAs32BitOn64BitClients": false,
+  "runRequirementUsingLoggedOnCredentials": false,
+  "enforceScriptSignatureCheck": false,
+  "assignment": {
+    "intent": "Required",
+    "availability": "As soon as possible",
+    "installationDeadline": "As soon as possible",
+    "notifications": "Show toast notifications for computer restarts",
+    "restartGracePeriodEnabled": true,
+    "restartGracePeriodMinutes": 1440,
+    "restartCountdownMinutes": 10,
+    "allowSnooze": false
+  },
+  "warning": "3010 is deliberately Hard reboot: Soft reboot ignores the assignment grace period. Hard reboot blocks subsequent Win32 installations until restart. Upload and assignment require separate tenant-specific authorization."
+}
