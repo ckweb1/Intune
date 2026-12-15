@@ -13,6 +13,15 @@ cadence. No Microsoft MSUs, credentials or tenant data are published. The separa
 Windows/IIS OOB is not included. Follow the documented restart/detection settings;
 native installation and reboot qualification require an authorized pilot.
 
+## Historical .NET Framework platform script
+
+- [Original platform script, setup and limitations](Critical-DotNet-PlatformScript/README.md)
+- [Plattformskript: Einrichtung und Grenzen auf Deutsch](Critical-DotNet-PlatformScript/README.de-DE.md)
+
+Separate from the Win32 app above: this archived script schedules its own restart
+task and does not provide the app's logging/state/detection features. Do not
+deploy both to the same devices. Publication does not change tenant assignments.
+
 ## Cloud PKI
 
 - [Cloud PKI leaf certificate revocation](CloudPKI-Leaf-Certificates.md) - revoke active leaf certificates of one selected issuing CA without changing the CA.
