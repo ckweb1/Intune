@@ -2,6 +2,13 @@
 
 App versions are independent of the Microsoft patch release.
 
+## 0.2.0 - 2026-12-21
+
+- Use Intune's native Win32 PowerShell script installer and remove CMD launchers.
+- Generate standalone install and uninstall scripts alongside requirement and
+  detection scripts. Patch removal remains unsupported.
+- Keep the December 8 patch baseline, Windows client scope and restart behavior.
+
 ## 0.1.0 - 2026-12-12
 
 - Initial current-only Win32 remediation for the verified December 8 .NET

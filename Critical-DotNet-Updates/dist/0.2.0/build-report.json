@@ -1,0 +1,27 @@
+{
+    "AppVersion":  "0.2.0",
+    "PatchRelease":  "2026-12-08",
+    "BuildUtc":  "2026-12-21T11:57:53.1863279Z",
+    "ToolVersion":  "1.8.7",
+    "ToolCommit":  "1d6cfcbdf8c28edc596337031f74df951f38f718",
+    "ToolSHA256":  "c1ba45b5cb939e84af064bb7ff4b38fb3dfe33c8dc1078fd9b157672eae671f6",
+    "PackageValidation":  {
+                              "Status":  "PASS",
+                              "SetupFile":  "Install.ps1",
+                              "ToolVersion":  "1.8.7.0",
+                              "SourceFiles":  [
+                                                  "app.json",
+                                                  "Common.ps1",
+                                                  "Install.ps1"
+                                              ]
+                          },
+    "SourceSHA256":  {
+                         "Install.ps1":  "a1a765c2288e9deaf7037e054f9fc81b693dd095e4c42afd78909b96fef6e7d7",
+                         "app.json":  "af6e7251abe745d77ed79c17f312961e0bbc7a218d91c0ae25b1e66976d4afb8",
+                         "Common.ps1":  "75af50b0bad27feb47f08f6eec0275148ee78b5c8856f891647cb267b75c5858"
+                     },
+    "NativeUpdateInstall":  "NOT_RUN",
+    "NativeRestartVerification":  "NOT_RUN",
+    "TenantDeployment":  "NOT_RUN",
+    "Notice":  "Preparation uses random encryption; source contents are reproducible, encrypted package bytes are not."
+}

@@ -8,6 +8,7 @@ $script:passed = 0
 $temporary = [IO.Path]::GetFullPath((Join-Path ([IO.Path]::GetTempPath()) ("CriticalDotNetTests-" + [guid]::NewGuid())))
 $null = [IO.Directory]::CreateDirectory($temporary)
 $manifestJson = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'src\app.json') -Raw
+$appVersion = ($manifestJson | ConvertFrom-Json).appVersion
 
 function Assert-True {
     param([bool]$Condition, [string]$Message)
@@ -31,7 +32,7 @@ function New-DeviceFixture {
 }
 
 function New-StateFixture {
-    param([string]$Version = '0.1.0', [bool]$Restart = $false, [long]$Code = 0)
+    param([string]$Version = $appVersion, [bool]$Restart = $false, [long]$Code = 0)
     [pscustomobject]@{
         SchemaVersion = 1; AppVersion = $Version; PatchRelease = '2026-12-08'; KB = '5137282'
         Status = 'FixOnDisk'; NativeExitCode = $Code; RequiresRestart = $Restart
@@ -158,7 +159,7 @@ try {
         function Receive-CriticalDotNetPackage { throw 'Forbidden download on a patched fixture.' }
         Assert-True ((Invoke-CriticalDotNetInstall) -eq 0) 'Already patched fixture did not complete.'
         $state = Get-Content -LiteralPath (Join-Path $temporary 'state.json') -Raw | ConvertFrom-Json
-        Assert-True ($state.AppVersion -eq '0.1.0' -and $state.Status -eq 'FixOnDisk' -and -not $state.RequiresRestart) 'Versioned state is incorrect.'
+        Assert-True ($state.AppVersion -eq $appVersion -and $state.Status -eq 'FixOnDisk' -and -not $state.RequiresRestart) 'Versioned state is incorrect.'
     }
     Invoke-Case '3010 before file and KB registration still persists explicit unverified staging' {
         function Initialize-CriticalDotNetLog { param($Component) }
@@ -240,22 +241,29 @@ try {
     }
     Invoke-Case 'Standalone scripts execute correct Intune output/exit contracts and honor the one-day restart configuration' {
         . (Join-Path $PSScriptRoot 'Build-CriticalDotNet.ps1')
-        foreach ($entry in @('Detect', 'Require')) {
+        foreach ($entry in @('Install', 'Uninstall', 'Detect', 'Require')) {
             $bundled = New-CriticalDotNetBundledScript $entry
             Assert-True (-not $bundled.Contains(". (Join-Path `$PSScriptRoot 'Common.ps1')") -and
                 -not $bundled.Contains("Join-Path `$PSScriptRoot 'app.json'")) 'Standalone script still requires package files.'
-            Assert-True ([Text.Encoding]::UTF8.GetByteCount($bundled) -le 51200) 'Intune script exceeds 50 KiB.'
+            Assert-True (([Text.Encoding]::UTF8.GetByteCount($bundled) + 3) -le 50000) 'Intune script exceeds 50 KB with BOM.'
         }
-        foreach ($scenario in @('Detected', 'NotDetected', 'Applicable', 'Unsupported')) {
-            $entry = if ($scenario -in @('Detected', 'NotDetected')) { 'Detect' } else { 'Require' }
+        foreach ($scenario in @('Install', 'Uninstall', 'Detected', 'NotDetected', 'Applicable', 'Unsupported')) {
+            $entry = switch ($scenario) {
+                { $_ -in @('Install', 'Uninstall') } { $_ }
+                { $_ -in @('Detected', 'NotDetected') } { 'Detect' }
+                default { 'Require' }
+            }
             $folder = Join-Path $temporary $scenario
             $null = [IO.Directory]::CreateDirectory($folder)
-            if ($scenario -eq 'Detected') {
+            if ($scenario -in @('Detected', 'Uninstall')) {
                 [IO.File]::WriteAllText((Join-Path $folder 'state.json'), ((New-StateFixture) | ConvertTo-Json))
             }
             $type = if ($scenario -eq 'Unsupported') { 3 } else { 1 }
             $fixture = @'
 function Initialize-CriticalDotNetStorage { $script:CriticalRoot = '__ROOT__' }
+function Assert-CriticalDotNetElevation { }
+function Clear-CriticalDotNetDownloads { }
+function Receive-CriticalDotNetPackage { throw 'Unexpected MSU download in synthetic test.' }
 function Get-CriticalDotNetDevice {
     [pscustomobject]@{
         ProductType = __TYPE__; Build = 26200; Architecture = 'x64'
@@ -279,10 +287,9 @@ function Test-Path {
             $tokens = $null
             $errors = $null
             $ast = [Management.Automation.Language.Parser]::ParseInput($bundled, [ref]$tokens, [ref]$errors)
-            $main = @($ast.EndBlock.Statements | Where-Object { $_ -is [Management.Automation.Language.TryStatementAst] })
-            Assert-True ($main.Count -eq 1) 'Unexpected standalone entrypoint structure.'
+            $main = $ast.EndBlock.Statements[-1]
             $scriptPath = Join-Path $folder "$entry.ps1"
-            [IO.File]::WriteAllText($scriptPath, $bundled.Insert($main[0].Extent.StartOffset, $fixture + [Environment]::NewLine),
+            [IO.File]::WriteAllText($scriptPath, $bundled.Insert($main.Extent.StartOffset, $fixture + [Environment]::NewLine),
                 (New-Object Text.UTF8Encoding($true)))
             $stderr = Join-Path $folder 'stderr.txt'
             $start = New-Object Diagnostics.ProcessStartInfo
@@ -306,7 +313,15 @@ function Test-Path {
                 $process.Dispose()
             }
             switch ($scenario) {
-                Detected { Assert-True ($code -eq 0 -and $output.Count -eq 1 -and $output[0] -eq 'FixOnDisk; AppVersion=0.1.0; KB5137282') 'Detection output/exit is not the Intune contract.' }
+                Install {
+                    $state = Get-Content -LiteralPath (Join-Path $folder 'state.json') -Raw | ConvertFrom-Json
+                    Assert-True ($code -eq 0 -and $state.AppVersion -eq $appVersion -and $state.Status -eq 'FixOnDisk') 'Native PowerShell installer did not record the verified baseline.'
+                }
+                Uninstall {
+                    Assert-True ($code -eq 1 -and (Get-Content -LiteralPath $stderr -Raw) -match 'UNINSTALL_UNSUPPORTED' -and
+                        (Test-Path -LiteralPath (Join-Path $folder 'state.json'))) 'Native PowerShell uninstaller did not refuse patch removal.'
+                }
+                Detected { Assert-True ($code -eq 0 -and $output.Count -eq 1 -and $output[0] -eq "FixOnDisk; AppVersion=$appVersion; KB5137282") 'Detection output/exit is not the Intune contract.' }
                 NotDetected { Assert-True ($code -eq 1 -and $output.Count -eq 0) 'Failed detection emitted success-shaped STDOUT.' }
                 Applicable { Assert-True ($code -eq 0 -and $output.Count -eq 1 -and $output[0] -eq 'True') 'Requirement output is not a single Boolean True.' }
                 Unsupported { Assert-True ($code -eq 1 -and $output.Count -eq 1 -and $output[0] -eq 'False' -and (Get-Item -LiteralPath $stderr).Length -gt 0) 'Unsupported requirement was not explicitly failed.' }
@@ -323,7 +338,7 @@ function Test-Path {
     $dist = Join-Path $PSScriptRoot ('dist\' + $manifest.appVersion)
     if (Test-Path -LiteralPath $dist) {
         $expected = @{}
-        foreach ($name in @('Install.cmd', 'Install.ps1', 'Common.ps1', 'app.json', 'Uninstall.cmd')) {
+        foreach ($name in @('Install.ps1', 'Common.ps1', 'app.json')) {
             $expected[$name] = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot ('src\' + $name)) -Algorithm SHA256).Hash.ToLowerInvariant()
         }
         $null = Test-CriticalDotNetPackage -Path (Join-Path $dist ("CriticalDotNet-{0}.intunewin" -f $manifest.appVersion)) -ExpectedHashes $expected
@@ -339,7 +354,7 @@ function Test-Path {
             $seen[$name] = $true
             Assert-True ((Get-FileHash -LiteralPath (Join-Path $dist $name) -Algorithm SHA256).Hash.ToLowerInvariant() -eq $digest) "Asset checksum differs: $name."
         }
-        foreach ($entry in @('Detect', 'Require')) {
+        foreach ($entry in @('Install', 'Uninstall', 'Detect', 'Require')) {
             $expectedBytes = [Text.Encoding]::UTF8.GetPreamble() + [Text.Encoding]::UTF8.GetBytes((New-CriticalDotNetBundledScript $entry))
             $actualBytes = [IO.File]::ReadAllBytes((Join-Path $dist ("{0}-CriticalDotNet-{1}.ps1" -f $entry, $manifest.appVersion)))
             Assert-True ([Convert]::ToBase64String($expectedBytes) -ceq [Convert]::ToBase64String($actualBytes)) "Bundled $entry asset differs from current source."

@@ -5,8 +5,9 @@ unsorted intune apps/ Scripts
 
 - [English setup, prerequisites and guardrails](Critical-DotNet-Updates/README.md)
 - [Deutsche Einrichtung und Einschraenkungen](Critical-DotNet-Updates/README.de-DE.md)
-- [Version 0.1.0 package and SHA-256 checksums](Critical-DotNet-Updates/dist/0.1.0/)
-- [Versioned release](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.1.0)
+- [Version 0.2.0 PowerShell installer package and SHA-256 checksums](Critical-DotNet-Updates/dist/0.2.0/)
+- [GitHub pilot release (0.2.0)](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.2.0)
+- [Previous release (0.1.0)](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.1.0)
 
 Current-only December 8, 2026 .NET Framework remediation; preserves future update
 cadence. No Microsoft MSUs, credentials or tenant data are published. The separate

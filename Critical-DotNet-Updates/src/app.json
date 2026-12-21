@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "appVersion": "0.1.0",
+  "appVersion": "0.2.0",
   "patchRelease": "2026-12-08",
   "vulnerability": "CVE-2026-142748",
   "releaseNotes": "https://learn.microsoft.com/en-us/dotnet/framework/release-notes/2026/12-08-december-cumulative-update",

@@ -13,9 +13,15 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type -AssemblyName System.IO.Compression
 
 function New-CriticalDotNetBundledScript {
-    param([ValidateSet('Detect', 'Require')][string]$Entry)
+    param([ValidateSet('Install', 'Uninstall', 'Detect', 'Require')][string]$Entry)
     $source = Join-Path $script:CriticalBuildRoot 'src'
-    $body = Get-Content -LiteralPath (Join-Path $source "$Entry.ps1") -Raw
+    $sourceEntry = if ($Entry -eq 'Uninstall') { 'Install' } else { $Entry }
+    $body = Get-Content -LiteralPath (Join-Path $source "$sourceEntry.ps1") -Raw
+    if ($Entry -eq 'Uninstall') {
+        $parameter = 'param([switch]$Uninstall)'
+        if (-not $body.Contains($parameter)) { throw 'Unknown uninstall bootstrap.' }
+        $body = $body.Replace($parameter, '$Uninstall = $true')
+    }
     $common = Get-Content -LiteralPath (Join-Path $source 'Common.ps1') -Raw
     $manifest = Get-Content -LiteralPath (Join-Path $source 'app.json') -Raw
     $loader = ". (Join-Path `$PSScriptRoot 'Common.ps1')"
@@ -23,7 +29,7 @@ function New-CriticalDotNetBundledScript {
     if (-not $body.Contains($loader) -or -not $body.Contains($initialize)) { throw "Unknown $Entry bootstrap; refusing an incomplete standalone script." }
     $embedded = "Initialize-CriticalDotNet -ManifestJson @'`r`n" + $manifest.TrimEnd() + "`r`n'@"
     $bundled = $body.Replace($loader, $common).Replace($initialize, $embedded)
-    if ([Text.Encoding]::UTF8.GetByteCount($bundled) -gt 51200) { throw "$Entry standalone script exceeds 50 KiB." }
+    if (([Text.Encoding]::UTF8.GetByteCount($bundled) + 3) -gt 50000) { throw "$Entry standalone script exceeds 50 KB with UTF-8 BOM." }
     $tokens = $null
     $errors = $null
     $null = [Management.Automation.Language.Parser]::ParseInput($bundled, [ref]$tokens, [ref]$errors)
@@ -51,7 +57,7 @@ function Test-CriticalDotNetPackage {
         $xml.XmlResolver = $null
         $xml.LoadXml([Text.Encoding]::UTF8.GetString($xmlBytes))
         $info = $xml.ApplicationInfo
-        if ($info.SetupFile -ne 'Install.cmd' -or $info.ToolVersion -notmatch '^1\.8\.7(\.0)?$') {
+        if ($info.SetupFile -ne 'Install.ps1' -or $info.ToolVersion -notmatch '^1\.8\.7(\.0)?$') {
             throw 'Unexpected Intune setup file or tool version.'
         }
         $payload = $archive.GetEntry("IntuneWinPackage/Contents/$($info.FileName)")
@@ -131,16 +137,16 @@ function Invoke-CriticalDotNetBuild {
         $ready = Join-Path $work 'ready'
         foreach ($directory in @($source, $packages, $ready)) { $null = [IO.Directory]::CreateDirectory($directory) }
         $expected = @{}
-        foreach ($name in @('Install.cmd', 'Install.ps1', 'Common.ps1', 'app.json', 'Uninstall.cmd')) {
+        foreach ($name in @('Install.ps1', 'Common.ps1', 'app.json')) {
             $original = Join-Path $script:CriticalBuildRoot ('src\' + $name)
             Copy-Item -LiteralPath $original -Destination (Join-Path $source $name)
             $expected[$name] = (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash.ToLowerInvariant()
         }
-        foreach ($entry in @('Detect', 'Require')) {
+        foreach ($entry in @('Install', 'Uninstall', 'Detect', 'Require')) {
             $path = Join-Path $ready ("{0}-CriticalDotNet-{1}.ps1" -f $entry, $version)
             [IO.File]::WriteAllText($path, (New-CriticalDotNetBundledScript $entry), (New-Object Text.UTF8Encoding($true)))
         }
-        $toolOutput = & $tool -c $source -s 'Install.cmd' -o $packages -q 2>&1
+        $toolOutput = & $tool -c $source -s 'Install.ps1' -o $packages -q 2>&1
         if ($LASTEXITCODE -ne 0) { throw ("Preparation tool failed: " + ($toolOutput -join [Environment]::NewLine)) }
         $generated = Join-Path $packages 'Install.intunewin'
         if (-not (Test-Path -LiteralPath $generated) -or (Get-Item -LiteralPath $generated).Length -le 0) { throw 'No valid-size intunewin was generated.' }

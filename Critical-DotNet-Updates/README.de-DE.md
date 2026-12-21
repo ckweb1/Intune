@@ -2,7 +2,7 @@
 
 [English](README.md) | [Regelwerk](AGENTS.md) | [Versionen](CHANGELOG.md)
 
-**App-Version 0.1.0; Microsoft-Patchstand 08.12.2026.** App- und Patch-Version
+**App-Version 0.2.0; Microsoft-Patchstand 08.12.2026.** App- und Patch-Version
 sind getrennt. Beim Check am 12.12.2026 wurde kein neuerer .NET-Framework-Fix
 gefunden. Microsoft verweist weiterhin auf die .NET-Fixes vom 8. Dezember und
 das separate Windows-Sicherheits-OOB vom 10. Dezember.
@@ -13,15 +13,16 @@ und die Bereinigung bereits kompromittierter Systeme sind nicht enthalten.
 
 ## Paket und Pruefsummen
 
-- [Paket und Zusatzdateien im Repository](dist/0.1.0/)
-- [Versioniertes GitHub-Release](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.1.0)
-- [SHA256SUMS.txt](dist/0.1.0/SHA256SUMS.txt)
-- [Verifizierungsbericht](dist/0.1.0/build-report.json)
+- [Paket und Zusatzdateien im Repository](dist/0.2.0/)
+- [GitHub-Pilotrelease (0.2.0)](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.2.0)
+- [Vorheriges GitHub-Release (0.1.0)](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.1.0)
+- [SHA256SUMS.txt](dist/0.2.0/SHA256SUMS.txt)
+- [Verifizierungsbericht](dist/0.2.0/build-report.json)
 - [Installer](src/Install.ps1), [Manifest](src/app.json),
   [Offline-Tests](Test-CriticalDotNet.ps1), [Build](Build-CriticalDotNet.ps1)
 
-Repository und Release enthalten exakt dieselben Paket-Bytes. Vor dem Upload
-alle Dateien gegen die SHA-256-Pruefsummen pruefen. Das Paket enthaelt nur unsere
+Vor dem Upload alle Dateien gegen die SHA-256-Pruefsummen pruefen.
+Das Paket enthaelt nur unsere
 Skripte und das Manifest, keine MSUs, Microsoft-Packaging-EXE, Zugangsdaten,
 Tenant-/Geraetedaten oder Produktionslogs. MSUs werden auf dem Client von den
 gepinnten Microsoft-Adressen heruntergeladen.
@@ -33,6 +34,28 @@ Release-Dateien erhalten immer SHA-256. Ein Hash ist keine Herausgeber-Identitae
 ein `.intunewin` ist kein Geheimnisspeicher und enthaelt seine Entschluesselungsdaten.
 Root `.gitattributes` normalisiert Quellen auf LF, erhaelt aber alle versionierten
 Asset-Bytes inklusive Skript-BOMs/Zeilenenden. Keine Formatter auf `dist/` anwenden.
+
+## In ein eigenes GitHub-Repository uebernehmen
+
+1. Fuer die **reine Intune-Einrichtung** alle Dateien aus dem Pilotrelease
+   herunterladen, gegen `SHA256SUMS.txt` pruefen und die unten beschriebene
+   Einrichtung befolgen. Kein eigener Build erforderlich.
+2. Fuer **eigene Wartung** den Ordner `Critical-DotNet-Updates/` aus dem
+   [getaggten Quellstand](https://github.com/ckweb1/Intune/tree/critical-dotnet-v0.2.0/Critical-DotNet-Updates)
+   mit derselben Ordnerstruktur ins Zielrepository uebernehmen. Die vier
+   Regeln fuer `Critical-DotNet-Updates` und den Validierungsworkflow aus der
+   [`.gitattributes`](../.gitattributes) in die eigene `.gitattributes` uebernehmen,
+   damit Paket- und Skriptbytes unveraendert bleiben.
+3. Optional den [Validierungsworkflow](../.github/workflows/critical-dotnet.yml)
+   unter `.github/workflows/` uebernehmen. Die lokalen Tests unten aus dem
+   Stammverzeichnis des Zielrepositorys ausfuehren, bevor ein eigenes Release
+   veroeffentlicht wird. Fuer einen eigenen Paket-Build die Microsoft-Lizenz
+   pruefen; MSUs und Build-Tool nicht mitveroeffentlichen.
+
+Quellstand und Herkunft nennen. Das oeffentliche Repository enthaelt keine
+allgemeine Quellcode-Lizenz; Rechte fuer eine eigene Weiterveroeffentlichung
+vorher mit dem Rechteinhaber abstimmen. Tenant-Konfiguration, Zuweisungen
+und Produktionslogs sind nicht Teil der Uebergabe.
 
 ## Unterstuetzung und Voraussetzungen
 
@@ -65,18 +88,21 @@ Die App aktiviert weder IIS noch Windows-Features und installiert kein fehlendes
 Graph-Import** und keine automatische Tenant-Bereitstellung. Upload/Zuweisung
 brauchen eine neue, tenant- und zielgruppenspezifische Freigabe.
 
-1. **Windows-App (Win32)** anlegen und `CriticalDotNet-0.1.0.intunewin` hochladen.
-2. Installation `Install.cmd`, Verhalten **System**, Zeitlimit **60 Minuten**.
-3. Deinstallation `Uninstall.cmd`, verfuegbare Deinstallation **Nein**.
+1. **Windows-App (Win32)** anlegen und `CriticalDotNet-0.2.0.intunewin` hochladen.
+2. **Installer-Typ: PowerShell-Skript** waehlen und `Install-CriticalDotNet-0.2.0.ps1`
+   hochladen: **System**, **60 Minuten**, 32-Bit auf 64-Bit-Clients **Nein**.
+3. `Uninstall-CriticalDotNet-0.2.0.ps1` als Deinstallationsskript hochladen;
+   verfuegbare Deinstallation **Nein**. Bei Multi-Admin Approval die Skripte erst
+   nach dem Anlegen der App und vor der Zuweisung hinzufuegen.
    Der Befehl verweigert Patch-Entfernung mit einem protokollierten Fehler.
 4. Neustartverhalten **Anhand von Rueckgabecodes bestimmen**:
    **0 = Erfolg**, **3010 = Harter Neustart**, **1618 = Wiederholen**, **1 = Fehler**.
 5. x86/x64/ARM64, mindestens Windows 10 22H2. Generiertes
-   `Require-CriticalDotNet-0.1.0.ps1` als Requirement hochladen:
+   `Require-CriticalDotNet-0.2.0.ps1` als Requirement hochladen:
    Boolean gleich True, 32-Bit auf 64-Bit-Clients **Nein**,
    angemeldete Benutzeranmeldedaten **Nein**.
-6. Generiertes `Detect-CriticalDotNet-0.1.0.ps1` als eigene Detection:
-   32-Bit **Nein**. Beide Release-Skripte sind eigenstaendig; die
+6. Generiertes `Detect-CriticalDotNet-0.2.0.ps1` als eigene Detection:
+   32-Bit **Nein**. Alle generierten Skripte sind eigenstaendig; die
    Entwicklungsdateien aus `src/` nicht alleine hochladen.
 7. Die Skripte sind unsigniert: Signaturpruefung fuer dieses Release **Nein**.
    Bei Signaturpflicht den freigegebenen Unternehmensprozess nutzen und neue
@@ -179,8 +205,8 @@ untersuchen, installierte Sicherheitsupdates erhalten und Voraussetzungen
 korrigieren oder eine neue verifizierte Version liefern. Keine Logs/State
 loeschen, um einen vermeintlichen Erfolg herzustellen.
 
-Initiale Validierung: Offline-Tests und echte Paketinhalt-Pruefung.
-Native MSU-Installation, Post-Reboot-Nachweis und Tenant-App-Deployment: **NOT_RUN**.
+Validiert: Offline-Tests und echte Paketinhalt-Pruefung.
+Client-Rollout, native MSU-Installation und Post-Reboot-Nachweis: **NOT_RUN**.
 Vor Produktionsrollout einen separat freigegebenen Wegwerf-Pilotclient testen.
 
 ## Microsoft-Quellen

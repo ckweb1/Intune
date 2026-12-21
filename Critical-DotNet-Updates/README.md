@@ -2,7 +2,7 @@
 
 [Deutsch](README.de-DE.md) | [Guardrails](AGENTS.md) | [Changelog](CHANGELOG.md)
 
-**App version 0.1.0; Microsoft patch release 2026-12-08.** These are separate
+**App version 0.2.0; Microsoft patch release 2026-12-08.** These are separate
 versions. Checked on 2026-12-12: no newer .NET Framework fix was found.
 Microsoft's December 11 guidance still recommends the December 8 .NET fixes
 and the separate December 10 Windows security OOB.
@@ -13,15 +13,15 @@ It does not fix the separate IIS/Windows vulnerabilities or remediate compromise
 
 ## Downloads and integrity
 
-- [Versioned package and supporting files](dist/0.1.0/)
-- [GitHub release](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.1.0)
-- [SHA-256 checksums](dist/0.1.0/SHA256SUMS.txt)
-- [Package-content/build verification](dist/0.1.0/build-report.json)
+- [Versioned package and supporting files](dist/0.2.0/)
+- [GitHub pilot release (0.2.0)](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.2.0)
+- [Previous GitHub release (0.1.0)](https://github.com/ckweb1/Intune/releases/tag/critical-dotnet-v0.1.0)
+- [SHA-256 checksums](dist/0.2.0/SHA256SUMS.txt)
+- [Package-content/build verification](dist/0.2.0/build-report.json)
 - [Installation source](src/Install.ps1), [manifest](src/app.json),
   [offline tests](Test-CriticalDotNet.ps1), [build script](Build-CriticalDotNet.ps1)
 
-The same `.intunewin` bytes are published in Git and the release. Check every
-asset against `SHA256SUMS.txt` before uploading. The package contains only our
+Check every asset against `SHA256SUMS.txt` before uploading. The package contains only our
 scripts and manifest: no MSUs, preparation tool, credentials, tenant/device data
 or production logs. It downloads the applicable pinned MSU on each endpoint.
 An `.intunewin` contains its own decryption information; it is not secret storage.
@@ -33,6 +33,25 @@ entries only publish SHA-1 in the catalogue; those digests are retained explicit
 Native WUSA also validates Microsoft package signatures and applicability.
 Hashes detect changed bytes, not publisher identity. The release assets always
 have SHA-256 checksums.
+
+## Adopting the app in another GitHub repository
+
+1. **For Intune setup only**, download all pilot release assets, check them
+   against `SHA256SUMS.txt` and follow the setup below. No rebuild is required.
+2. **To maintain the app yourself**, copy `Critical-DotNet-Updates/` from the
+   [tagged source](https://github.com/ckweb1/Intune/tree/critical-dotnet-v0.2.0/Critical-DotNet-Updates)
+   into your repository without changing its directory structure. Merge the
+   four app/workflow rules from [`.gitattributes`](../.gitattributes) into your
+   root `.gitattributes` to preserve the package and script bytes.
+3. Optionally copy the [validation workflow](../.github/workflows/critical-dotnet.yml)
+   into `.github/workflows/`. Run the local tests below from your repository
+   root before publishing a release of your own. Review Microsoft's tool license
+   before rebuilding; do not redistribute MSUs or the packaging tool.
+
+Record the source tag and attribution. The public repository has no general
+source license; confirm redistribution permission with the rights holder
+before republishing. Tenant configuration, assignments and production logs
+are not part of the handoff.
 
 ## Supported devices and prerequisites
 
@@ -64,16 +83,19 @@ Use the [operator checklist](intune-settings.json); it is **not a Graph import
 payload** and does not create or assign an app. A tenant-specific deployment
 requires fresh approval and verified target groups.
 
-1. Add a **Windows app (Win32)** and upload `CriticalDotNet-0.1.0.intunewin`.
-2. Install command: `Install.cmd`; install behavior: **System**; timeout: **60 minutes**.
-3. Uninstall command: `Uninstall.cmd`; **Allow available uninstall: No**.
+1. Add a **Windows app (Win32)** and upload `CriticalDotNet-0.2.0.intunewin`.
+2. Set **Installer type: PowerShell script** and upload `Install-CriticalDotNet-0.2.0.ps1`;
+   install behavior **System**, timeout **60 minutes**, 32-bit on 64-bit clients **No**.
+3. Upload `Uninstall-CriticalDotNet-0.2.0.ps1` as the uninstall script;
+   **Allow available uninstall: No**. If Multi-Admin Approval is enabled, add
+   the scripts to the app after creation and before assigning it.
    This command deliberately fails without removing Microsoft security patches.
 4. Restart behavior: **Determine behavior based on return codes**.
    Set **0 = Success**, **3010 = Hard reboot**, **1618 = Retry**, **1 = Failed**.
 5. Select x86, x64 and ARM64, minimum Windows 10 22H2. Add the generated
-   `Require-CriticalDotNet-0.1.0.ps1` as a requirement: Boolean equals True,
+   `Require-CriticalDotNet-0.2.0.ps1` as a requirement: Boolean equals True,
    run as 32-bit on 64-bit clients = No, logged-on credentials = No.
-6. Upload generated `Detect-CriticalDotNet-0.1.0.ps1` as custom detection:
+6. Upload generated `Detect-CriticalDotNet-0.2.0.ps1` as custom detection:
    run as 32-bit = No. Both generated scripts are self-contained; do not upload
    the development entrypoints from `src/` alone.
 7. Scripts are unsigned. Signature enforcement = No for this release; if your
@@ -156,7 +178,7 @@ generates self-contained scripts, then validates the actual encrypted container,
 MAC, decrypted SHA-256/size, exact file allowlist and every source-file hash.
 `build-report.json` records results without private paths or encryption keys.
 
-The existing published `dist/0.1.0` is immutable. Rebuild into a fresh directory:
+Versioned artifacts are immutable. Rebuild into a fresh directory:
 
 ```powershell
 .\Critical-DotNet-Updates\Build-CriticalDotNet.ps1 -AcceptMicrosoftToolLicense -OutputRoot "$env:TEMP\CriticalDotNet-Rebuild"
@@ -174,8 +196,8 @@ For recovery, remove/pause the **specific app assignment**, inspect its explicit
 errors and preserve installed patches; correct prerequisites or publish a verified
 new version. Do not erase state/logs to manufacture a successful detection.
 
-Validation for this initial package: offline tests and package-content validation;
-native MSU installation/restart and tenant app deployment are **NOT_RUN**.
+Validated: offline tests and package contents. Client rollout, native MSU
+installation and post-restart verification are **NOT_RUN**.
 Use a separately authorized disposable pilot client before production rollout.
 
 ## Microsoft references
